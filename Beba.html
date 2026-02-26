@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Beba</title>
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+        }
+
+        /* شاشة تسجيل الدخول */
+        #login-screen {
+            text-align: center;
+            z-index: 10;
+            transition: opacity 0.8s ease;
+        }
+
+        h2 { color: #ea80b0; margin-bottom: 20px; }
+
+        input {
+            padding: 12px;
+            border-radius: 25px;
+            border: 2px solid #ea80b0;
+            background: transparent;
+            color: white;
+            text-align: center;
+            outline: none;
+            font-size: 18px;
+            width: 200px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 25px;
+            border-radius: 20px;
+            border: none;
+            background: #ea80b0;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover { background: #ff99cc; transform: scale(1.1); }
+
+        /* حاوية القلب (مخفية في البداية) */
+        #ui {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            display: none; /* مخفي */
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        .love_word {
+            position: absolute;
+            font-size: 14px;
+            white-space: nowrap;
+            text-shadow: 0 0 10px rgba(255, 153, 204, 0.8);
+            font-weight: bold;
+        }
+
+        .error { color: #ff4d4d; font-size: 14px; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <h2>Enter the Secret Date</h2>
+        <input type="text" id="passInput" placeholder="DD MM YYYY" />
+        <div id="errorMsg" class="error">كلمة السر غلط يا بطل!</div>
+        <br>
+        <button onclick="checkPass()">Open Heart</button>
+    </div>
+
+    <div id="ui"></div>
+
+    <script>
+        const ui = document.getElementById("ui");
+        const loginScreen = document.getElementById("login-screen");
+        const passInput = document.getElementById("passInput");
+        const errorMsg = document.getElementById("errorMsg");
+
+        const correctPass = "26 6 2025";
+        const totalWords = 60;
+        const wordsArray = [];
+
+        function checkPass() {
+            if (passInput.value === correctPass) {
+                // إخفاء شاشة الدخول
+                loginScreen.style.opacity = "0";
+                setTimeout(() => {
+                    loginScreen.style.display = "none";
+                    // إظهار القلب
+                    ui.style.display = "block";
+                    setTimeout(() => ui.style.opacity = "1", 50);
+                    startAnimation();
+                }, 800);
+            } else {
+                errorMsg.style.display = "block";
+                passInput.style.borderColor = "#ff4d4d";
+            }
+        }
+
+        // معادلة رسم القلب
+        function heart(t) {
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            return { x, y };
+        }
+
+        function initHeart() {
+            for (let i = 0; i < totalWords; i++) {
+                const span = document.createElement("span");
+                span.className = "love_word";
+                span.innerText = "I love Beba";
+                
+                // إضافة ألوان متغيرة لكل كلمة
+                const hue = (i / totalWords) * 360;
+                span.style.color = `hsl(${hue}, 80%, 70%)`;
+                
+                ui.appendChild(span);
+                wordsArray.push({
+                    element: span,
+                    offset: (i / totalWords) * Math.PI * 2
+                });
+            }
+        }
+
+        let angle = 0;
+        function animate() {
+            angle += 0.015; // سرعة الدوران
+            wordsArray.forEach((item) => {
+                const t = item.offset + angle;
+                const pos = heart(t);
+                const x = pos.x * 15 + 300;
+                const y = pos.y * 15 + 300;
+
+                item.element.style.left = x + "px";
+                item.element.style.top = y + "px";
+                item.element.style.transform = `translate(-50%, -50%) rotate(${t + Math.PI / 2}rad)`;
+            });
+            requestAnimationFrame(animate);
+        }
+
+        function startAnimation() {
+            initHeart();
+            animate();
+        }
+
+        // دعم زر Enter من الكيبورد
+        passInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkPass();
+            }
+        });
+    </script>
+</body>
+</html>
